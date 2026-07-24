@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact</title>
+  <style>
+    .error {
+      display: none;
+      margin-left: 0.6rem;
+      color: red;
+    }
+
+    form-field:has(:is(input, textarea):user-invalid) .error {
+      display: inline;
+    }
+
+    form-field {
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <form method="post" id="contact-form">
+    <form-field>
+      <label for="name">Contact Name</label>
+      <input name="name" id="name" required>
+      <span class="error">Please enter a name.</span>
+    </form-field>
+    <form-field>
+      <label for="telephone">Telephone Number</label>
+      <input name="telephone" id="telephone" required>
+      <span class="error">Please enter a telephone number.</span>
+    </form-field>
+    <form-field>
+      <label for="message">Message</label>
+      <textarea name="message" id="message" rows="5" required></textarea>
+      <span class="error">Please enter a message.</span>
+    </form-field>
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('contact-form');
+
+    function onSubmit(event) {
+      if (form.checkValidity()) {
+        event.preventDefault();
+        form.submit();
+        // or, more commonly for real-world use:
+        // event.preventDefault();
+        // fetch(form.action, { method: form.method, body: new FormData(form) });
+      }
+      // else: let native submission attempt happen — this triggers
+      // constraint validation and makes :user-invalid match on
+      // every invalid field, even untouched ones.
+    }
+
+    function suppressBubbles(form) {
+      for (const el of form.elements) {
+        el.addEventListener('invalid', (e) => e.preventDefault());
+      }
+    }
+
+    form.addEventListener('submit', onSubmit);
+    suppressBubbles(form);
+  </script>
+
+</body>
+</html>
