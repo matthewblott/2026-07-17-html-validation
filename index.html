@@ -22,7 +22,9 @@
 </head>
 <body>
 
-  <form method="post" id="contact-form">
+  <button id="reset">Reset</button>
+
+  <form method="post" id="contact-form" action="/index.html">
     <form-field>
       <label for="name">Contact Name</label>
       <input name="name" id="name" required>
@@ -38,33 +40,49 @@
       <textarea name="message" id="message" rows="5" required></textarea>
       <span class="error">Please enter a message.</span>
     </form-field>
-    <button type="submit">Submit</button>
+    <button>Submit</button>
+
   </form>
 
   <script>
-    const form = document.getElementById('contact-form');
+    
+    (() => {
+      const form = document.getElementById('contact-form');
 
-    function onSubmit(event) {
-      if (form.checkValidity()) {
-        event.preventDefault();
-        form.submit();
-        // or, more commonly for real-world use:
-        // event.preventDefault();
-        // fetch(form.action, { method: form.method, body: new FormData(form) });
-      }
-      // else: let native submission attempt happen — this triggers
-      // constraint validation and makes :user-invalid match on
-      // every invalid field, even untouched ones.
-    }
+      form.addEventListener('submit', (e) => {
+        if (form.checkValidity()) {
+          e.preventDefault();
+          form.submit();
+          // or, more commonly for real-world use:
+          // event.preventDefault();
+          // fetch(form.action, { method: form.method, body: new FormData(form) });
+        }
+        // else: let native submission attempt happen — this triggers
+        // constraint validation and makes :user-invalid match on
+        // every invalid field, even untouched ones.
+      });
 
-    function suppressBubbles(form) {
       for (const el of form.elements) {
         el.addEventListener('invalid', (e) => e.preventDefault());
       }
-    }
+      
+      form.addEventListener('reset', () => {
+        // wait a tick so this runs after the native reset has cleared values
+        requestAnimationFrame(() => {
+          form.querySelectorAll('input, textarea').forEach(el => {
+            el.disabled = true;
+            el.offsetHeight; // force reflow
+            el.disabled = false;
+          });
+        });
+      });
 
-    form.addEventListener('submit', onSubmit);
-    suppressBubbles(form);
+      const button = document.getElementById('reset');
+
+      button.addEventListener('click', () => form.reset());
+
+    })();
+
   </script>
 
 </body>
